@@ -23,6 +23,8 @@ import PendingApproval from './pages/PendingApproval'
 import Leaderboard from './pages/Leaderboard'
 import Posters from './pages/Posters'
 import Cards from './pages/Cards'
+import ResetPassword from './pages/ResetPassword'
+import { recoveryState } from './lib/recovery'
 
 function Protected({ children, admin, feature }: { children: ReactNode; admin?: boolean; feature?: Feature }) {
   const { loading, userId, profile } = useSession()
@@ -37,6 +39,7 @@ function Protected({ children, admin, feature }: { children: ReactNode; admin?: 
 }
 
 export default function App() {
+  if (recoveryState) return <ResetPassword expired={recoveryState === 'expired'} />
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

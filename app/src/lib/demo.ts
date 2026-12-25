@@ -162,6 +162,7 @@ export const demoApi: Api = {
     return { needsConfirmation: false }
   },
   async resetPassword() { /* demo: nothing to send */ },
+  async setNewPassword() { /* demo: no reset emails */ },
   async resendConfirmation() { /* demo: nothing to send */ },
   async signOut() { setSession(null) },
 

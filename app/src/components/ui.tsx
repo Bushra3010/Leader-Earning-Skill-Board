@@ -255,6 +255,32 @@ export function ShareSheet({ product, onClose }: { product: Product | null; onCl
   )
 }
 
+export const DELETE_TOPIC = 'Delete my account'
+
+/** Google Play requires an in-app way to ask for account deletion. It files a ticket the admin acts on. */
+export function DeleteAccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { profile, toast } = useSession()
+  const [busy, setBusy] = useState(false)
+  const [mine, , reload] = useLoad(() => (open ? api.listMyTickets().catch(() => []) : Promise.resolve([])), [open])
+  const pending = !!mine?.some((t) => t.subject === DELETE_TOPIC && t.status !== 'closed')
+  return (
+    <Sheet open={open} onClose={onClose} title="Delete my account">
+      <div className="space-y-3 text-sm text-slate-600">
+        <p>This asks our team to permanently delete your account and personal data: name, mobile, email, city, payout details and PAN. We complete requests within 30 days.</p>
+        <p>Order and payout records that tax law requires us to keep are retained only for that period. Withdraw any wallet balance first, because it cannot be paid after deletion.</p>
+        {pending
+          ? <p className="rounded-2xl bg-amber-50 p-3 font-semibold text-amber-800">Your deletion request has been received. We are working on it.</p>
+          : <button className="btn w-full bg-red-600 !py-3 text-white" disabled={busy || !mine} onClick={async () => {
+              setBusy(true)
+              try { await api.createTicket(DELETE_TOPIC, `Please permanently delete my account and personal data. Member ID: ${profile?.referral_code ?? ''}`); toast('Deletion request sent'); reload() }
+              catch (er) { toast(er instanceof Error ? er.message : 'Failed') } finally { setBusy(false) }
+            }}>{busy ? 'Sending…' : 'Request account deletion'}</button>}
+        <button className="btn-outline w-full" onClick={onClose}>{pending ? 'Close' : 'Keep my account'}</button>
+      </div>
+    </Sheet>
+  )
+}
+
 export function SosSheet({ open, onClose, topic }: { open: boolean; onClose: () => void; topic?: string }) {
   const { settings, profile, toast } = useSession()
   const topics = ['Account approval', 'Payment / payout issue', 'Order or delivery problem', 'Commission not credited', 'Partner fee (₹999)', 'App not working', 'Other']

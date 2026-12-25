@@ -1,3 +1,4 @@
+import './lib/recovery' // first: reads the reset link before supabase-js clears it
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

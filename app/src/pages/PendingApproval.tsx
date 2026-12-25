@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout'
-import { ErrorNote, SosSheet } from '../components/ui'
+import { DeleteAccountSheet, ErrorNote, SosSheet } from '../components/ui'
 import { api } from '../lib/api'
 import { useSession } from '../lib/session'
 
@@ -13,6 +13,7 @@ export default function PendingApproval() {
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [help, setHelp] = useState(false)
+  const [del, setDel] = useState(false)
   if (!profile) return null
   const complete = !!(profile.full_name.trim() && (profile.phone ?? '').replace(/\D/g, '').length >= 10 && (profile.city ?? '').trim())
   const wa = settings.whatsapp_number.replace(/\D/g, '')
@@ -37,8 +38,10 @@ export default function PendingApproval() {
       <div className="mt-4 flex justify-center gap-5 text-sm">
         <button className="text-[#2347c9] underline" onClick={() => setHelp(true)}>Help & Support</button>
         <button className="text-slate-500 underline" onClick={logout}>Log out</button>
+        <button className="text-sm text-slate-500 underline" onClick={() => setDel(true)}>Delete account</button>
       </div>
       <SosSheet open={help} onClose={() => setHelp(false)} topic="Account approval" />
+      <DeleteAccountSheet open={del} onClose={() => setDel(false)} />
     </AuthLayout>
   )
 
@@ -57,8 +60,10 @@ export default function PendingApproval() {
           <button className={`btn-primary ${rejected ? 'col-span-2' : ''}`} onClick={() => setHelp(true)}>🆘 Help & Support</button>
         </div>
         <button className="btn-outline" onClick={logout}>Log out</button>
+        <button className="text-sm text-slate-500 underline" onClick={() => setDel(true)}>Delete account</button>
       </div>
       <SosSheet open={help} onClose={() => setHelp(false)} topic="Account approval" />
+      <DeleteAccountSheet open={del} onClose={() => setDel(false)} />
     </AuthLayout>
   )
 }

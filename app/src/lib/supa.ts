@@ -63,6 +63,9 @@ export const supabaseApi: Api = {
   async resetPassword(email) {
     check(await supabase.auth.resetPasswordForEmail(email, { redirectTo: PUBLIC_URL + '/login' }))
   },
+  async setNewPassword(password) {
+    check(await supabase.auth.updateUser({ password }))
+  },
   async signOut() {
     await supabase.auth.signOut()
   },

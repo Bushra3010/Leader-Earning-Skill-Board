@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AppHeader, ErrorNote, Sheet, Shell, SosSheet } from '../components/ui'
+import { AppHeader, DeleteAccountSheet, ErrorNote, Sheet, Shell, SosSheet } from '../components/ui'
 import { api, inr } from '../lib/api'
 import { resetDemo } from '../lib/demo'
 import { useCan, useLoad, useSession } from '../lib/session'
@@ -14,6 +14,7 @@ export default function Profile() {
   const [qs] = useSearchParams()
   const [sheet, setSheet] = useState<null | 'details' | 'payout' | 'rates'>(qs.get('edit') === 'payout' ? 'payout' : null)
   const [sos, setSos] = useState(false)
+  const [del, setDel] = useState(false)
   if (!profile) return null
   const kyc = { not_submitted: 'Not submitted', submitted: 'Under review', verified: 'Verified ✓', rejected: 'Rejected — resubmit' }[profile.kyc_status]
 
@@ -39,6 +40,7 @@ export default function Profile() {
           {profile.role === 'associate' && <Row icon="⭐" label="Become a Partner" hint={profile.kit_status === 'pending' ? 'Under review' : `₹${settings.partner_kit_price}`} to="/kit" />}
           <Row icon="🆘" label="Help & support" onClick={() => setSos(true)} />
           <Row icon="🔒" label="Privacy policy" to="/privacy" />
+          <Row icon="🗑️" label="Delete my account" onClick={() => setDel(true)} />
           {profile.role === 'admin' && <Row icon="🛠️" label="Admin panel" to="/admin" />}
         </section>
 
@@ -51,6 +53,7 @@ export default function Profile() {
       <PayoutSheet open={sheet === 'payout'} profile={profile} onClose={() => setSheet(null)} onSaved={async () => { await refresh(); toast('Payout details saved'); setSheet(null) }} />
       <RatesSheet open={sheet === 'rates'} onClose={() => setSheet(null)} />
       <SosSheet open={sos} onClose={() => setSos(false)} />
+      <DeleteAccountSheet open={del} onClose={() => setDel(false)} />
     </Shell>
   )
 }

@@ -13,6 +13,8 @@ export interface Api {
   signIn(email: string, password: string): Promise<void>
   signUp(input: SignUpInput): Promise<{ needsConfirmation: boolean }>
   resetPassword(email: string): Promise<void>
+  /** Saves a new password for the member signed in by a reset link. */
+  setNewPassword(password: string): Promise<void>
   resendConfirmation(email: string): Promise<void>
   signOut(): Promise<void>
   // partner
